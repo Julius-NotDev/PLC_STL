@@ -1,0 +1,111 @@
+CASE "DB".SEQ OF
+        
+    0:
+        IF "DB".ONCE AND "공급 매거진 센서" THEN
+            "DB".SEQ := 1;
+        ELSIF "DB".START AND "공급 매거진 센서" THEN
+            "DB".RETRY := TRUE;
+            "DB".SEQ := 1;
+        END_IF;
+        
+    1:
+        "공급실린더 전진 솔레노이드" := TRUE;
+        IF "공급실린더 전진센서" THEN
+            "공급실린더 전진 솔레노이드" := FALSE;
+            "DB".SEQ := 2;
+        END_IF;
+        
+    2:
+        IF "1S".Q THEN
+            "공급실린더 후진 솔레노이드" := TRUE;
+            IF "공급실린더 후진센서" THEN
+                "공급실린더 후진 솔레노이드" := FALSE;
+                "DB".SEQ := 3;
+            END_IF;
+        END_IF;
+        
+    3:
+        "가공실린더 솔레노이드" := TRUE;
+        IF "가공실린더 후진센서" THEN
+            "DB".SEQ := 4;
+        END_IF;
+        
+    4:
+        "가공 모터" := TRUE;
+        IF "DRILL_MOT".Q THEN
+            "가공 모터" := FALSE;
+            "DB".SEQ := 5;
+        END_IF;
+        
+    5:
+        "가공실린더 솔레노이드" := FALSE;
+        IF "가공실린더 전진센서" THEN
+            "DB".SEQ := 6;
+        END_IF;
+        
+    6:
+        "분배실린더 전진 솔레노이드" := TRUE;
+        IF "분배실린더 전진센서" THEN
+            "분배실린더 전진 솔레노이드" := FALSE;
+            "DB".SEQ := 7;
+        END_IF;
+        
+    7:
+        IF "DELAY".Q THEN
+            "분배실린더 후진 솔레노이드" := TRUE;
+            IF "분배실린더 후진센서" THEN
+                "분배실린더 후진 솔레노이드" := FALSE;
+                "DB".SEQ := 8;
+            END_IF;
+        END_IF;
+        
+    8:
+        "컨베이어 모터" := TRUE;
+        IF "INDUCTIVE" THEN
+            "DB".METAL := TRUE;
+        END_IF;
+        IF "CAPACITY" THEN
+            "DB".SEQ := 9;
+        END_IF;
+        
+    9:
+        IF "DB".METAL THEN
+            "DB".SEQ := 10;
+        ELSE
+            "DB".SEQ := 19;
+        END_IF;
+        
+        
+    10:
+        IF "METAL_DELAY".Q THEN
+            "배출실린더 솔레노이드" := TRUE;
+            IF "배출실린더 전진센서" THEN
+                "DB".SEQ := 11;
+            END_IF;
+        END_IF;
+        
+    11:
+        IF "DELAY".Q THEN
+            "배출실린더 솔레노이드" := FALSE;
+            IF "배출실린더 후진센서" THEN
+                "DB".METAL := FALSE;
+                "컨베이어 모터" := FALSE;
+                "DB".SEQ := 20;
+            END_IF;
+        END_IF;
+        
+    19:
+        IF "NON_METAL_DELAY".Q THEN
+            "컨베이어 모터" := FALSE;
+            "DB".SEQ := 20;
+        END_IF;
+        
+    20:
+        IF "DB".RETRY AND "공급 매거진 센서" THEN
+            "DB".SEQ := 1;
+        ELSE
+            "DB".RETRY := FALSE;
+            "DB".SEQ := 0;
+        END_IF;
+        
+END_CASE;
